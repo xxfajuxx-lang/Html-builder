@@ -48,7 +48,7 @@ jobs:
         run: rustup target add x86_64-unknown-linux-gnu
 
       - name: JavaScript-Abhängigkeiten installieren
-        run: npm ci
+        run: npm install
 
       - name: Frontend-Build prüfen
         run: npm run build
