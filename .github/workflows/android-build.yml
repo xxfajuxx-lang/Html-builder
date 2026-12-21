@@ -1,0 +1,66 @@
+name: HTML Studio · Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "styles.css"
+      - "src/**"
+      - "src-tauri/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/android-build.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: html-studio-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: Android · APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Quellcode auschecken
+        uses: actions/checkout@v4
+      - name: Java 17 installieren
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Android SDK einrichten
+        uses: android-actions/setup-android@v3
+      - name: Android SDK-Komponenten installieren
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.0.12077973"
+      - name: Node.js installieren
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Rust mit Android-Ziel installieren
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - name: Abhängigkeiten installieren
+        run: npm install
+      - name: Android-Projekt initialisieren
+        run: npx tauri android init --ci
+      - name: Android-Debug-APK bauen
+        run: npx tauri android build --apk --debug
+      - name: APK für Download bereitstellen
+        run: |
+          APK="$(find src-tauri/gen/android -type f -name '*.apk' | head -n 1)"
+          test -n "$APK"
+          mkdir -p release
+          cp "$APK" release/HTML-Studio-Android-debug.apk
+      - name: APK hochladen
+        uses: actions/upload-artifact@v4
+        with:
+          name: html-studio-android-apk
+          path: release/HTML-Studio-Android-debug.apk
+          if-no-files-found: error
+          retention-days: 30
