@@ -25,6 +25,11 @@ export function renderCanvas() {
     else { node.textContent=el.text; node.style.whiteSpace="pre-wrap"; node.style.textAlign=el.type==="heading"?"left":"center"; }
     const handle=document.createElement("i");handle.className="resize-handle";node.append(handle);canvas.append(node);
   });
+  if(page().elements.length===0){
+    const welcome=document.createElement("div");welcome.className="canvas-welcome";
+    welcome.innerHTML='<div class="welcome-mark">H</div><h2>Was möchtest du erstellen?</h2><p>Starte mit einem Klick. Du kannst alles danach frei verschieben und bearbeiten.</p><div class="welcome-actions"><button data-quick-add="heading">Überschrift</button><button data-quick-add="text">Text</button><button data-quick-add="button">Button</button><button data-quick-add="image">Bild</button></div><button class="welcome-template" data-quick-template="landing">✦ Landingpage-Grundgerüst erstellen</button>';
+    canvas.append(welcome);
+  }
   $("selectionStatus").textContent = selected() ? selected().name + " ausgewählt" : "Kein Element ausgewählt";
 }
 export function renderLayers() {
