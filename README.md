@@ -37,6 +37,25 @@ Die erzeugten Installationspakete liegen anschließend unter `src-tauri/target/r
 
 Unter **Actions → HTML Studio Desktop Builds → Run workflow** kann ein Build für Windows, Linux und macOS gestartet werden. Die drei Ergebnisse werden als Actions-Artefakte bereitgestellt. Alternativ startet ein Git-Tag mit dem Muster `v*` den Build automatisch. Artefakte bleiben 14 Tage verfügbar.
 
+
+## Drei Nutzungswege
+
+HTML Studio soll in drei Varianten verfügbar sein:
+
+1. **Webseite:** Die Web-Version wird über GitHub Pages veröffentlicht. Nach erfolgreicher Aktivierung und Bereitstellung ist sie unter [https://xxfajuxx-lang.github.io/Html-builder/](https://xxfajuxx-lang.github.io/Html-builder/) erreichbar.
+2. **Android-App (APK):** Unter **Actions → HTML Studio · Android APK → Run workflow** kann ein Android-APK-Build gestartet werden. Das aktuelle CI-Artefakt ist eine Debug-APK zum Testen und Installieren; sie ist noch kein signiertes Release für den Play Store.
+3. **Windows-App:** Der bestehende Workflow **HTML Studio · Windows Build** erstellt MSI- und EXE-Installer für Windows x64.
+
+Die Weboberfläche wurde um ein mobiles Layout ergänzt: Werkzeugleisten umbrechen, Bibliothek und Eigenschaften werden untereinander angeordnet und die Gestaltungsfläche bleibt horizontal verschiebbar. Auf kleinen Displays kann die Arbeitsfläche dadurch weiterhin breiter als der Bildschirm sein, damit präzises Gestalten möglich bleibt.
+
+### Builds und Downloads
+
+- Web: GitHub Pages veröffentlicht die Website nach einem erfolgreichen Web-Workflow.
+- Android: Das APK liegt nach erfolgreichem Android-Workflow unter **Actions → HTML Studio · Android APK → Artifacts**.
+- Windows: MSI/EXE liegen nach erfolgreichem Windows-Workflow unter **Actions → HTML Studio · Windows Build → Artifacts**.
+
+Android-Builds benötigen Java, Android SDK/NDK und Rust-Android-Toolchain. Die APK wird automatisiert als Debug-Build erstellt. Ein eigener Release-Signaturprozess wird später ergänzt.
+
 ## Aktueller Funktionsstand
 
 **Implementiert**
