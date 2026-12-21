@@ -4,6 +4,10 @@ export function renderAll() { renderCanvas(); renderLayers(); renderProperties()
 export function renderCanvas() {
   const canvas = $("designCanvas"); canvas.innerHTML = "";
   canvas.classList.toggle("grid-on", state.grid);
+  canvas.style.backgroundImage = state.project.backgroundImage ? "url(\"" + state.project.backgroundImage + "\")" : "";
+  canvas.style.backgroundSize = state.project.backgroundSize || "cover";
+  canvas.style.backgroundPosition = "center";
+  canvas.style.backgroundRepeat = "no-repeat";
   canvas.style.transform = "scale(" + state.zoom + ")";
   $("zoomValue").textContent = Math.round(state.zoom * 100) + "%";
   $("canvasPageName").textContent = page().name;
@@ -24,11 +28,44 @@ export function renderLayers() {
   elements.forEach(el=>{const row=document.createElement("div");row.className="layer-row"+(el.id===state.selectedId?" active":"");row.innerHTML='<span>▧</span><span class="layer-name"></span><button title="Sperren">'+(el.locked?"🔒":"·")+'</button>';row.querySelector(".layer-name").textContent=el.name;row.addEventListener("click",e=>{if(e.target.tagName==="BUTTON")return;state.selectedId=el.id;renderAll()});row.querySelector("button").onclick=e=>{e.stopPropagation();el.locked=!el.locked;renderAll()};list.append(row)});
 }
 export function renderProperties() {
-  const host=$("properties"),el=selected();$("propertySubtitle").textContent=el?el.name:"Kein Element ausgewählt";
-  if(!el){host.innerHTML='<div class="empty-state"><span>◫</span><b>Element auswählen</b><p>Wähle ein Element auf der Arbeitsfläche oder in den Ebenen aus, um seine Eigenschaften zu bearbeiten.</p></div>';return}
-  host.innerHTML='<div class="property-group"><h4>Inhalt</h4><div class="field"><label>Name</label><input data-prop="name"></div><div class="field"><label>Text</label><input data-prop="text"></div></div><div class="property-group"><h4>Position & Größe</h4><div class="field"><label>X / Y</label><input data-prop="x" type="number"><input data-prop="y" type="number"></div><div class="field"><label>Breite</label><input data-prop="width" type="number"></div><div class="field"><label>Höhe</label><input data-prop="height" type="number"></div><div class="field"><label>Drehung</label><input data-prop="rotation" type="number"></div></div><div class="property-group"><h4>Darstellung</h4><div class="field"><label>Textfarbe</label><input data-prop="color" type="color"></div><div class="field"><label>Hintergrund</label><input data-prop="background" type="text"></div><div class="field"><label>Schriftgröße</label><input data-prop="fontSize" type="number"></div><div class="field"><label>Deckkraft</label><input data-prop="opacity" type="number" min="0" max="1" step=".1"></div><div class="field"><label>Ecken</label><input data-prop="radius" type="number"></div></div><div class="property-group"><button id="deleteSelected">Element löschen</button></div>';
-  host.querySelectorAll("[data-prop]").forEach(input=>{const key=input.dataset.prop;input.value=el[key]??"";input.addEventListener("change",()=>{const v=input.type==="number"?Number(input.value):input.value;el[key]=v;try{localStorage.setItem("html-studio-autosave",JSON.stringify(state.project))}catch{};renderAll()})});
-  $("deleteSelected").onclick=()=>{page().elements=page().elements.filter(x=>x.id!==el.id);state.selectedId=null;renderAll()};
+  const host=$("properties"),el=selected();$("propertySubtitle").textContent=el?el.name:"Arbeitsfläche";
+  if(!el){
+    host.innerHTML='<div class="property-group"><h4>Hintergrund der Arbeitsfläche</h4><p class="help-text">Lege ein Bild als Hintergrund für deine gesamte Seite fest.</p><button id="chooseCanvasBackground" class="wide-btn">Bild auswählen</button><button id="removeCanvasBackground" class="wide-btn secondary-btn">Hintergrundbild entfernen</button><div class="field"><label>Bildgröße</label><select id="canvasBackgroundSize"><option value="cover">Ausfüllen</option><option value="contain">Ganzes Bild zeigen</option><option value="100% 100%">Strecken</option></select></div></div><div class="empty-state compact-empty"><b>Kein Element ausgewählt</b><p>Wähle ein Element aus oder bearbeite hier den Hintergrund der Arbeitsfläche.</p></div>';
+    $("canvasBackgroundSize").value=state.project.backgroundSize||"cover";
+    $("chooseCanvasBackground").onclick=()=>{state.assetTarget="background";$("assetFile").click()};
+    $("removeCanvasBackground").onclick=()=>{state.project.backgroundImage="";renderAll()};
+    $("canvasBackgroundSize").onchange=e=>{state.project.backgroundSize=e.target.value;renderCanvas()};
+    return;
+  }
+  const general='<div class="property-group"><h4>Inhalt</h4><div class="field"><label>Name</label><input data-prop="name"></div><div class="field"><label>Text</label><input data-prop="text"></div></div><div class="property-group"><h4>Position und Größe</h4><div class="field"><label>X-Position</label><input data-prop="x" type="number"></div><div class="field"><label>Y-Position</label><input data-prop="y" type="number"></div><div class="field"><label>Breite</label><input data-prop="width" type="number"></div><div class="field"><label>Höhe</label><input data-prop="height" type="number"></div><div class="field"><label>Drehung</label><input data-prop="rotation" type="number"></div></div><div class="property-group"><h4>Darstellung</h4><div class="field"><label>Textfarbe</label><input data-prop="color" type="color"></div><div class="field"><label>Hintergrund</label><input data-prop="background" type="text"></div><div class="field"><label>Schriftgröße</label><input data-prop="fontSize" type="number"></div><div class="field"><label>Deckkraft</label><input data-prop="opacity" type="number" min="0" max="1" step=".1"></div><div class="field"><label>Ecken</label><input data-prop="radius" type="number"></div></div>';
+  if(el.type==="image"){
+    host.innerHTML='<div class="property-group"><h4>Bildinhalt</h4><p class="help-text">Wähle ein Bild von deinem Gerät aus. Es wird in deinem Projekt gespeichert.</p><button id="chooseElementImage" class="wide-btn">Bild auswählen</button><button id="removeElementImage" class="wide-btn secondary-btn">Bild entfernen</button><div class="field"><label>Bildname</label><input data-prop="name"></div><div class="field"><label>Bildanpassung</label><select data-prop="objectFit"><option value="cover">Ausfüllen</option><option value="contain">Ganzes Bild</option><option value="fill">Strecken</option></select></div></div>'+general;
+    $("chooseElementImage").onclick=()=>{state.assetTarget="element";$("assetFile").click()};
+    $("removeElementImage").onclick=()=>{el.src="";renderAll()};
+  } else if(el.type==="button"){
+    host.innerHTML='<div class="inspector-tabs"><button class="inspector-tab '+(state.propertyTab==="general"?"active":"")+'" data-inspector-tab="general">Allgemein</button><button class="inspector-tab '+(state.propertyTab==="commands"?"active":"")+'" data-inspector-tab="commands">Commands</button></div><div id="inspectorBody"></div>';
+    const body=$("inspectorBody");
+    const showTab=tab=>{
+      state.propertyTab=tab;
+      host.querySelectorAll("[data-inspector-tab]").forEach(b=>b.classList.toggle("active",b.dataset.inspectorTab===tab));
+      if(tab==="general"){body.innerHTML=general;}
+      else{
+        el.command=el.command||{type:"none",value:""};
+        body.innerHTML='<div class="property-group"><h4>Aktion beim Anklicken</h4><p class="help-text">Wähle aus, was dein Button später auf der erstellten Webseite machen soll.</p><div class="field stacked-field"><label>Command auswählen</label><select id="buttonCommand"><option value="none">Keine Aktion</option><option value="code">Eigenen JavaScript-Code</option><option value="url">Link öffnen</option><option value="show">Element anzeigen</option><option value="hide">Element ausblenden</option><option value="toggle">Sichtbarkeit umschalten</option></select></div><div id="commandValueWrap"></div></div><p class="help-text">Eigener Code wird für den HTML-Export gespeichert. Führe nur Code aus, den du selbst kennst und dem du vertraust.</p>';
+        const select=$("buttonCommand");select.value=el.command.type||"none";
+        const update=()=>{const v=select.value;el.command.type=v;const wrap=$("commandValueWrap");if(v==="code")wrap.innerHTML='<label class="field-label">JavaScript-Code</label><textarea id="commandValue" class="command-editor" placeholder="console.log(\'Hallo Welt!\');"></textarea>';else if(v==="url")wrap.innerHTML='<label class="field-label">Webadresse</label><input id="commandValue" class="command-input" placeholder="https://beispiel.de">';else if(["show","hide","toggle"].includes(v))wrap.innerHTML='<label class="field-label">Element-ID</label><input id="commandValue" class="command-input" placeholder="z. B. info-box">';else wrap.innerHTML="";
+        const field=$("commandValue");if(field){field.value=el.command.value||"";field.onchange=()=>{el.command.value=field.value};field.oninput=()=>{el.command.value=field.value};}};
+        select.onchange=()=>{el.command.value="";update()};update();
+      }
+      body.querySelectorAll("[data-prop]").forEach(input=>{const key=input.dataset.prop;input.value=el[key]??"";input.addEventListener("change",()=>{el[key]=input.type==="number"?Number(input.value):input.value;renderAll()})});
+    };
+    host.querySelectorAll("[data-inspector-tab]").forEach(b=>b.onclick=()=>showTab(b.dataset.inspectorTab));
+    showTab(state.propertyTab||"general");
+    return;
+  } else host.innerHTML=general;
+  host.querySelectorAll("[data-prop]").forEach(input=>{const key=input.dataset.prop;input.value=el[key]??"";input.addEventListener("change",()=>{el[key]=input.type==="number"?Number(input.value):input.value;renderAll()})});
+  const del=document.createElement("button");del.id="deleteSelected";del.className="wide-btn danger-btn";del.textContent="Element löschen";host.append(del);
+  del.onclick=()=>{page().elements=page().elements.filter(x=>x.id!==el.id);state.selectedId=null;renderAll()};
 }
 export function renderCode() {
   const p=page();let html=p.elements.map(el=>{const tag=el.type==="heading"?"h2":el.type==="button"?"button":el.type==="input"?"input":el.type==="image"?"img":"div";const content=tag==="input"||tag==="img"?"":el.text;return '<'+tag+' style="position:absolute;left:'+el.x+'px;top:'+el.y+'px;width:'+el.width+'px;height:'+el.height+'px;color:'+el.color+';background:'+el.background+';font-size:'+el.fontSize+'px;border-radius:'+(el.radius||0)+'px">'+content+'</'+tag+'>';}).join("\n");
