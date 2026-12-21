@@ -48,7 +48,10 @@ Unter **Actions → HTML Studio Desktop Builds → Run workflow** kann ein Build
 - Raster und Zoom
 - Rückgängig/Wiederholen für gespeicherte Editor-Aktionen
 - Projektdateien im JSON-basierten Format `.htmlstudio.json` speichern und öffnen
-- einfacher HTML-Export
+- HTML-Export mit eingefügten Bildern, Hintergrundbild und gespeicherten Button-Aktionen
+- Bilddateien direkt in Bildelemente einsetzen
+- Hintergrundbild für die gesamte Arbeitsfläche mit Anpassung der Bildgröße
+- eigener Commands-Bereich bei Buttons mit Code- und Link-Aktion
 - erste Slash-Commands
 - Tauri-Desktop-Konfiguration
 - Linux-Build-Workflow für DEB und AppImage
@@ -59,7 +62,7 @@ Unter **Actions → HTML Studio Desktop Builds → Run workflow** kann ein Build
 - zuverlässige Live-Vorschau-Synchronisierung
 - mehrere Seiten und Navigation
 - Mehrfachauswahl, Gruppierung, Ausrichtung und erweiterte Ebenen
-- Asset-Manager mit Bild- und Schriftimport
+- zentraler Asset-Manager mit Bild- und Schriftimport
 - Responsive-Layouts und Animations-Zeitleiste
 - Medien-, Kamera-, Audio- und Scannerfunktionen
 - Automatisierungen, Datenverwaltung, KI-Zentrale und Erweiterungssystem
