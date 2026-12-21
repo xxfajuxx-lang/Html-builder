@@ -35,7 +35,18 @@ export function renderCanvas() {
 export function renderLayers() {
   const list=$("layersList");list.innerHTML="";const elements=[...page().elements].reverse();
   $("layerCount").textContent=elements.length+" Elemente";
-  elements.forEach(el=>{const row=document.createElement("div");row.className="layer-row"+(el.id===state.selectedId?" active":"");row.innerHTML='<span>▧</span><span class="layer-name"></span><button title="Sperren">'+(el.locked?"🔒":"·")+'</button>';row.querySelector(".layer-name").textContent=el.name;row.addEventListener("click",e=>{if(e.target.tagName==="BUTTON")return;state.selectedId=el.id;renderAll()});row.querySelector("button").onclick=e=>{e.stopPropagation();el.locked=!el.locked;persistProject();renderAll()};list.append(row)});
+  elements.forEach(el=>{
+    const row=document.createElement("div");row.className="layer-row"+(el.id===state.selectedId?" active":"")+(el.hidden?" layer-hidden":"");
+    row.innerHTML='<span class="layer-type">▧</span><span class="layer-name"></span><button class="layer-visibility" title="Sichtbarkeit umschalten">'+(el.hidden?"◌":"◉")+'</button><button class="layer-lock" title="Sperren">'+(el.locked?"🔒":"·")+'</button><button class="layer-up" title="Eine Ebene nach vorne">↑</button><button class="layer-down" title="Eine Ebene nach hinten">↓</button>';
+    row.querySelector(".layer-name").textContent=el.name;
+    row.addEventListener("click",e=>{if(e.target.closest("button"))return;state.selectedId=el.id;renderAll()});
+    row.querySelector(".layer-visibility").onclick=e=>{e.stopPropagation();el.hidden=!el.hidden;persistProject();renderAll()};
+    row.querySelector(".layer-lock").onclick=e=>{e.stopPropagation();el.locked=!el.locked;persistProject();renderAll()};
+    const move=(direction)=>{const a=page().elements,index=a.findIndex(x=>x.id===el.id),next=index+direction;if(next<0||next>=a.length)return;a.splice(index,1);a.splice(next,0,el);persistProject();renderAll();};
+    row.querySelector(".layer-up").onclick=e=>{e.stopPropagation();move(1)};
+    row.querySelector(".layer-down").onclick=e=>{e.stopPropagation();move(-1)};
+    list.append(row);
+  });
 }
 export function renderProperties() {
   const host=$("properties"),el=selected();$("propertySubtitle").textContent=el?el.name:"Arbeitsfläche";
