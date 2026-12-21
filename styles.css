@@ -143,3 +143,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   .bottom-tabs{overflow-x:auto}
   .bottom-tab{padding:7px 8px}
 }
+
+/* Erweiterte Ebenenverwaltung */
+.layer-row{gap:4px;padding:6px 5px}
+.layer-row .layer-type{width:15px;text-align:center;color:#8b98aa}
+.layer-row .layer-name{min-width:0}
+.layer-row button{flex:none;min-width:21px;height:22px;border:0;border-radius:4px;padding:1px 3px;background:transparent;color:#738096;font-size:11px}
+.layer-row button:hover{background:#eaf2ff;color:#245fb8}
+.layer-row.layer-hidden .layer-name{opacity:.5;text-decoration:line-through}
+.layer-row.layer-hidden .layer-type{opacity:.4}
+.studio-dark .layer-row button:hover{background:#30415a;color:#dce8fa}
