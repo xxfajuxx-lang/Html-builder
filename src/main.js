@@ -23,6 +23,33 @@ $("designCanvas").addEventListener("pointerdown",e=>{const node=e.target.closest
 $("designCanvas").addEventListener("pointermove",e=>{if(!drag)return;const p=point(e),dx=p.x-drag.startX,dy=p.y-drag.startY;if(drag.resize){drag.el.width=Math.max(30,drag.el.width+dx);drag.el.height=Math.max(20,drag.el.height+dy);drag.startX=p.x;drag.startY=p.y}else{drag.el.x=Math.max(0,drag.x+dx);drag.el.y=Math.max(0,drag.y+dy);if(prefs.snap){drag.el.x=Math.round(drag.el.x/20)*20;drag.el.y=Math.round(drag.el.y/20)*20}}renderCanvas()});
 window.addEventListener("pointerup",()=>{if(drag){drag=null;changed()}});
 
+
+let elementMenu=null;
+function closeElementMenu(){elementMenu?.remove();elementMenu=null;}
+function duplicateElement(el){const copy=JSON.parse(JSON.stringify(el));copy.id="el-"+Math.random().toString(36).slice(2,10);copy.name=(copy.name||"Element")+" Kopie";copy.x+=24;copy.y+=24;page().elements.push(copy);state.selectedId=copy.id;changed();notify("Element dupliziert.");}
+function showElementMenu(event,el){
+ closeElementMenu();elementMenu=document.createElement("div");elementMenu.className="element-context-menu";
+ const actions=[
+  ["✎","Eigenschaften bearbeiten",()=>{state.selectedId=el.id;renderAll();}],
+  ["⧉","Duplizieren",()=>duplicateElement(el)],
+  [el.locked?"🔓":"🔒",el.locked?"Entsperren":"Sperren",()=>{el.locked=!el.locked;changed();notify(el.locked?"Element gesperrt.":"Element entsperrt.");}],
+  ["↑","In den Vordergrund",()=>{const a=page().elements;a.splice(a.indexOf(el),1);a.push(el);changed();}],
+  ["↓","In den Hintergrund",()=>{const a=page().elements;a.splice(a.indexOf(el),1);a.unshift(el);changed();}],
+  ["⌫","Löschen",()=>{page().elements=page().elements.filter(x=>x.id!==el.id);if(state.selectedId===el.id)state.selectedId=null;changed();notify("Element gelöscht.");}]
+ ];
+ for(const [icon,label,fn] of actions){const b=document.createElement("button");b.type="button";b.innerHTML='<span></span><span></span>';b.children[0].textContent=icon;b.children[1].textContent=label;b.onclick=()=>{closeElementMenu();fn();};elementMenu.append(b);}
+ document.body.append(elementMenu);
+ const x=Math.min(event.clientX,window.innerWidth-elementMenu.offsetWidth-8),y=Math.min(event.clientY,window.innerHeight-elementMenu.offsetHeight-8);
+ elementMenu.style.left=Math.max(8,x)+"px";elementMenu.style.top=Math.max(8,y)+"px";
+}
+document.addEventListener("click",e=>{if(elementMenu&&!elementMenu.contains(e.target))closeElementMenu();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeElementMenu();});
+$("designCanvas").addEventListener("contextmenu",e=>{
+ const node=e.target.closest(".design-item");if(!node)return;
+ const el=page().elements.find(x=>x.id===node.dataset.id);if(!el)return;
+ e.preventDefault();state.selectedId=el.id;renderAll();showElementMenu(e,el);
+});
+
 window.addEventListener("keydown",e=>{
   if(e.key==="Escape"){if(!$("mediaModal").classList.contains("hidden"))closeMedia();else $("settingsModal").classList.add("hidden");}
   const mod=e.ctrlKey||e.metaKey;
