@@ -1,5 +1,5 @@
 export const state = {
-  project: { name: "Unbenanntes Projekt", pages: [{ id: "page-home", name: "Startseite", elements: [] }], activePageId: "page-home", version: 1, backgroundImage: "", backgroundSize: "cover" },
+  project: { name: "Unbenanntes Projekt", pages: [{ id: "page-home", name: "Startseite", elements: [] }], activePageId: "page-home", version: 1, rawHtml: null, backgroundImage: "", backgroundSize: "cover" },
   selectedId: null, propertyTab: "general", assetTarget: "element", activeTab: "basic", codeView: "html", zoom: 1, grid: true, history: [], historyIndex: -1
 };
 export const page = () => state.project.pages.find(p => p.id === state.project.activePageId) || state.project.pages[0];
