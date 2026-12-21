@@ -1,6 +1,6 @@
 export const state = {
-  project: { name: "Unbenanntes Projekt", pages: [{ id: "page-home", name: "Startseite", elements: [] }], activePageId: "page-home", version: 1 },
-  selectedId: null, activeTab: "basic", codeView: "html", zoom: 1, grid: true, history: [], historyIndex: -1
+  project: { name: "Unbenanntes Projekt", pages: [{ id: "page-home", name: "Startseite", elements: [] }], activePageId: "page-home", version: 1, backgroundImage: "", backgroundSize: "cover" },
+  selectedId: null, propertyTab: "general", assetTarget: "element", activeTab: "basic", codeView: "html", zoom: 1, grid: true, history: [], historyIndex: -1
 };
 export const page = () => state.project.pages.find(p => p.id === state.project.activePageId) || state.project.pages[0];
 export const selected = () => page().elements.find(e => e.id === state.selectedId) || null;
@@ -32,5 +32,5 @@ export function createElement(type) {
     card: { label: "Karte", text: "Kartentitel\nEine kurze Beschreibung für deine Karte.", width: 280, height: 160, fontSize: 16, color: "#334155", background: "#f1f5f9", radius: 10 }
   };
   const p = presets[type] || presets.text;
-  return { id: uid(), type, name: p.label, x: 70, y: 65, ...p, locked: false, opacity: 1, rotation: 0 };
+  return { id: uid(), type, name: p.label, x: 70, y: 65, ...p, locked: false, opacity: 1, rotation: 0, command: { type: "none", value: "" } };
 }
