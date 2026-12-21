@@ -34,7 +34,16 @@ $("saveBtn").onclick=()=>{const blob=new Blob([JSON.stringify(state.project,null
 $("openBtn").onclick=()=>$("projectFile").click();
 $("projectFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data.pages))throw Error("Ungültiges Projektformat");state.project=data;state.selectedId=null;$("projectName").value=data.name||"Projekt";snapshot();renderAll();notify("Projekt geöffnet.")}catch(err){notify("Datei konnte nicht geöffnet werden: "+err.message)}e.target.value=""};
 $("newBtn").onclick=()=>{if(!confirm("Neues Projekt erstellen? Nicht gespeicherte Änderungen gehen verloren."))return;state.project={name:"Neues Projekt",pages:[{id:"page-home",name:"Startseite",elements:[]}],activePageId:"page-home",version:1};state.selectedId=null;$("projectName").value=state.project.name;snapshot();renderAll();notify("Neues Projekt erstellt.")};
-$("exportBtn").onclick=()=>{const body=page().elements.map(el=>{const tag=el.type==="heading"?"h1":el.type==="button"?"button":el.type==="input"?"input":el.type==="image"?"img":"div";const text=tag==="input"||tag==="img"?"":el.text;return '<'+tag+' style="position:absolute;left:'+el.x+'px;top:'+el.y+'px;width:'+el.width+'px;height:'+el.height+'px;color:'+el.color+';background:'+el.background+';font-size:'+el.fontSize+'px;border-radius:'+(el.radius||0)+'px;opacity:'+el.opacity+'">'+text+'</'+tag+'>';}).join("\n");const html='<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+state.project.name+'</title><body><main style="position:relative;width:960px;min-height:600px;margin:auto">'+body+'</main></body></html>';download(html,"index.html","text/html");notify("HTML-Datei exportiert.")};
+$("exportBtn").onclick=()=>{
+  const previousView=state.codeView;
+  state.codeView="html";
+  renderAll();
+  const html=$("codeEditor").value;
+  download(html,"index.html","text/html");
+  state.codeView=previousView;
+  renderAll();
+  notify("HTML-Datei mit Bildern, Hintergrund und Button-Aktionen exportiert.");
+};
 function download(content,name,type){const a=document.createElement("a"),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 document.querySelectorAll(".bottom-tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".bottom-tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");state.codeView=b.dataset.view;$("codePane").classList.toggle("hidden",state.codeView==="preview"||state.codeView==="console");$("livePreview").style.display=state.codeView==="preview"?"block":"none";$("consolePane").classList.toggle("hidden",state.codeView!=="console");renderAll();if(state.codeView==="preview")$("livePreview").srcdoc=$("codeEditor").value});
 $("previewBtn").onclick=()=>{state.codeView="preview";document.querySelector('[data-view="preview"]').click()};
