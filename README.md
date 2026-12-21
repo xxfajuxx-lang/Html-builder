@@ -1,52 +1,86 @@
 # HTML Studio
 
-Eine lokal ausführbare, offline-fähige Grundlage für einen visuellen Website-Editor. Das Repository startet bewusst mit einer dependency-freien Web-App. Sie kann direkt im Browser geöffnet und später in einen Desktop-Container (z. B. Tauri) eingebettet werden.
+HTML Studio ist ein lokal ausführbarer, offline-fähiger visueller Website-Editor. Die Oberfläche basiert auf HTML, CSS und JavaScript; Tauri 2 verpackt sie als Desktop-Anwendung für Windows, Linux und macOS.
 
-## Aktueller Stand
+## Schnellstart auf dem Laptop
 
-**Bereits implementiert**
-- Editor-Oberfläche mit Bibliothek, Arbeitsfläche, Eigenschaften und Ebenen
+Voraussetzungen:
+- Node.js 22 oder neuer
+- Rust stable (rustup)
+- Für Linux zusätzlich die Tauri-Systembibliotheken (siehe Tauri-Voraussetzungen für Linux)
+
+Im Repository-Ordner:
+
+```bash
+npm install
+npm run dev
+```
+
+Danach die lokale Adresse aus dem Terminal im Browser öffnen.
+
+## Desktop-Anwendung starten
+
+```bash
+npm install
+npm run desktop:dev
+```
+
+## Desktop-Paket bauen
+
+```bash
+npm run desktop:build
+```
+
+Die erzeugten Installationspakete liegen anschließend unter `src-tauri/target/release/bundle/`. Die konkreten Formate hängen vom Betriebssystem ab (z. B. MSI/EXE unter Windows, DMG unter macOS und DEB/AppImage unter Linux).
+
+## Builds über GitHub
+
+Unter **Actions → HTML Studio Desktop Builds → Run workflow** kann ein Build für Windows, Linux und macOS gestartet werden. Die drei Ergebnisse werden als Actions-Artefakte bereitgestellt. Alternativ startet ein Git-Tag mit dem Muster `v*` den Build automatisch. Artefakte bleiben 14 Tage verfügbar.
+
+## Aktueller Funktionsstand
+
+**Implementiert**
+- Editor-Oberfläche mit Elementbibliothek, Arbeitsfläche, Eigenschaften und Ebenen
 - Basis-Elemente: Überschrift, Text, Button, Eingabefeld, Container, Bild-Platzhalter, Trennlinie und Karte
 - Elemente hinzufügen, auswählen, verschieben und skalieren
-- Eigenschaften bearbeiten (Position, Größe, Text, Farben, Schriftgröße, Deckkraft, Ecken, Drehung)
+- Eigenschaften wie Text, Position, Größe, Farbe, Hintergrund, Schriftgröße, Deckkraft, Ecken und Drehung bearbeiten
 - Ebenen auswählen und sperren
 - Raster und Zoom
-- Rückgängig/Wiederholen für dokumentierte Projektänderungen
-- Projekt als JSON-basierte `.htmlstudio.json` speichern und öffnen
+- Rückgängig/Wiederholen für gespeicherte Editor-Aktionen
+- Projektdateien im JSON-basierten Format `.htmlstudio.json` speichern und öffnen
 - einfacher HTML-Export
-- erste Slash-Commands für ausgewählte Elemente
+- erste Slash-Commands
+- Tauri-Desktop-Konfiguration und plattformübergreifender GitHub-Actions-Build
 
-**Noch nicht fertig**
-- vollständige CSS-/JavaScript-Codebearbeitung und bidirektionale Synchronisation
-- robuste Bild-/Schrift-Assetverwaltung
-- Multi-Page-Editor, Gruppierung, Mehrfachauswahl und Animationstimeline
-- Tauri-Konfiguration und native Desktop-Pakete
-- Kamera-/Mikrofon-/Scanner- und Geräteschnittstellen
-- KI-Zentrale, Automatisierungssystem und Erweiterungs-API
+**Noch in Entwicklung**
+- vollständige, bidirektionale HTML-/CSS-/JavaScript-Codebearbeitung
+- zuverlässige Live-Vorschau-Synchronisierung
+- mehrere Seiten und Navigation
+- Mehrfachauswahl, Gruppierung, Ausrichtung und erweiterte Ebenen
+- Asset-Manager mit Bild- und Schriftimport
+- Responsive-Layouts und Animations-Zeitleiste
+- Medien-, Kamera-, Audio- und Scannerfunktionen
+- Automatisierungen, Datenverwaltung, KI-Zentrale und Erweiterungssystem
+- native Dateidialoge und ausgereifte Desktop-Integration
 
-## Start
-
-1. Repository herunterladen oder klonen.
-2. `index.html` lokal im Browser öffnen.
-3. Elemente links anklicken und auf der Arbeitsfläche bearbeiten.
-4. Über **Speichern** ein Projekt sichern; über **Öffnen** wieder laden.
-5. Über **Exportieren** eine eigenständige HTML-Datei erzeugen.
-
-Es werden keine externen Dienste und keine kostenpflichtigen Abhängigkeiten benötigt.
-
-## Struktur
+## Projektstruktur
 
 - `index.html` – App-Shell
 - `styles.css` – Oberfläche und Layout
 - `src/state.js` – Projektmodell und Undo/Redo-Zustand
-- `src/render.js` – Canvas, Ebenen, Eigenschaften und Codeansicht
+- `src/render.js` – Arbeitsfläche, Ebenen, Eigenschaften und Codeansicht
 - `src/commands.js` – Slash-Command-Ausführung
 - `src/main.js` – Ereignisse und Anwendungssteuerung
+- `src-tauri/` – Tauri-Desktop-Anwendung
+- `.github/workflows/desktop-build.yml` – automatisierte Desktop-Builds
 
 ## Projektformat
 
-Das Projekt wird als JSON gespeichert. Kernfelder: `name`, `version`, `activePageId`, `pages[]`, `elements[]`. Elemente besitzen eine stabile ID sowie Typ, Position, Größe und Darstellungswerte.
+Das Projekt wird als JSON gespeichert. Kernfelder sind `name`, `version`, `activePageId`, `pages[]` und `elements[]`. Elemente besitzen eine stabile ID sowie Typ, Position, Größe und Darstellungswerte.
 
-## Desktop-Ausbau
+## Technische Hinweise
 
-Tauri ist für die spätere native Verpackung vorgesehen. Die Web-App selbst benötigt dafür keine Cloud. Native Dateidialoge, Dateisystemzugriff und Installer werden in einem späteren Schritt ergänzt.
+- Es werden keine Cloud-Dienste oder kostenpflichtigen Laufzeitdienste benötigt.
+- Für die Entwicklung und das Erstellen nativer Pakete werden Node.js, Rust und die jeweiligen Betriebssystem-Buildwerkzeuge benötigt.
+- Der GitHub-Actions-Build wurde eingerichtet, aber ein erfolgreicher Lauf ist erst bestätigt, wenn der Workflow in GitHub Actions grün abgeschlossen ist.
+- Die Weboberfläche ist nicht durch bloßes Öffnen der HTML-Datei per `file://` zuverlässig startbar, da sie JavaScript-Module verwendet. Nutze `npm run dev` oder Tauri.
