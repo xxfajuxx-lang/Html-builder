@@ -87,7 +87,6 @@ Das Projekt wird als JSON gespeichert. Kernfelder sind `name`, `version`, `activ
 - Linux-Build und CI-Workflows sind eingerichtet. Ein erfolgreicher Paket-Build ist erst bestätigt, wenn GitHub Actions grün abgeschlossen ist und die Artefakte erzeugt wurden.
 - Die Weboberfläche ist nicht durch bloßes Öffnen der HTML-Datei per `file://` zuverlässig startbar, da sie JavaScript-Module verwendet. Nutze `npm run dev` oder Tauri.
 
-
 ## Windows-Unterstützung
 
 Für Windows-Geräte mit Intel- oder AMD-64-Bit-Prozessoren gibt es einen eigenen Workflow. Er erstellt einen MSI-Installer und einen EXE-Installer (NSIS).
