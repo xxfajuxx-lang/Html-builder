@@ -1,0 +1,21 @@
+name: Funktionsidee
+description: Schlage eine Funktion oder Verbesserung vor.
+title: "[Idee]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Welches Problem soll gelöst werden?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Wie sollte es funktionieren?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Gibt es Alternativen oder Beispiele?
