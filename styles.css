@@ -103,3 +103,43 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .studio-dark .element-context-menu{background:#202938;border-color:#40506a}
 .studio-dark .element-context-menu button{background:transparent;color:#e5eaf2}
 .studio-dark .element-context-menu button:hover{background:#30415a}
+
+/* Mobile layout: HTML Studio bleibt auf schmalen Displays bedienbar */
+@media(max-width:760px){
+  body{min-width:0;min-height:100vh;font-size:13px}
+  .app-shell{height:auto;min-height:100vh}
+  .topbar{height:auto;min-height:58px;flex-wrap:wrap;gap:8px;padding:9px 10px}
+  .brand{min-width:0;flex:1;font-size:14px}
+  .brand-mark{width:30px;height:30px}
+  .project-name{order:3;min-width:0;width:100%;padding:4px 2px}
+  .project-name input{width:min(65vw,260px)}
+  .top-actions{margin-left:0;flex-wrap:wrap;gap:5px;width:100%;order:4}
+  .top-actions .toolbar-btn{padding:7px 9px;font-size:11px}
+  .workspace{display:flex;flex-direction:column;gap:8px;padding:8px;min-height:0}
+  .left-panel{min-height:0;max-height:300px}
+  .library-tabs{overflow-x:auto;white-space:nowrap}
+  .element-library{grid-template-columns:repeat(2,minmax(0,1fr));max-height:190px}
+  .canvas-area{min-height:430px}
+  .canvas-toolbar{height:auto;min-height:43px;align-items:flex-start;gap:8px;flex-direction:column;padding:9px}
+  .canvas-tools{max-width:100%;flex-wrap:wrap}
+  .canvas-scroll{min-height:330px;padding:14px;justify-content:flex-start;align-items:flex-start}
+  .canvas-stage{transform-origin:top left}
+  .design-canvas{flex:none}
+  .right-panel{max-height:520px;min-height:180px}
+  .layers-section{min-height:130px}
+  .bottom-panel{height:220px;margin:0 8px 8px}
+  .app-footer{padding:0 9px}
+  .modal-backdrop{padding:10px;align-items:flex-start;overflow:auto}
+  .studio-modal{width:100%;max-width:100%;max-height:calc(100vh - 20px);overflow:auto}
+  .media-layout{grid-template-columns:1fr}
+  .media-tools{grid-template-columns:1fr}
+  .media-preview{min-height:190px}
+  .element-context-menu{max-width:calc(100vw - 16px)}
+}
+@media(max-width:420px){
+  .element-library{grid-template-columns:1fr 1fr;padding:7px;gap:5px}
+  .element-card{min-height:52px;padding:7px 5px}
+  .top-actions .toolbar-btn{flex:1}
+  .bottom-tabs{overflow-x:auto}
+  .bottom-tab{padding:7px 8px}
+}
