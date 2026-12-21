@@ -1,5 +1,6 @@
-import { state, page, selected } from "./state.js";
+import { state, page, selected, snapshot } from "./state.js";
 const $ = id => document.getElementById(id);
+function persistProject(){snapshot();try{localStorage.setItem("html-studio-autosave",JSON.stringify(state.project));const status=$("saveState");if(status)status.textContent="Automatisch lokal gesichert";}catch{const status=$("saveState");if(status)status.textContent="Speicher voll – bitte Projektdatei exportieren";}}
 export function renderAll() { renderCanvas(); renderLayers(); renderProperties(); renderCode(); }
 export function renderCanvas() {
   const canvas = $("designCanvas"); canvas.innerHTML = "";
@@ -33,15 +34,15 @@ export function renderProperties() {
     host.innerHTML='<div class="property-group"><h4>Hintergrund der Arbeitsfläche</h4><p class="help-text">Lege ein Bild als Hintergrund für deine gesamte Seite fest.</p><button id="chooseCanvasBackground" class="wide-btn">Bild auswählen</button><button id="removeCanvasBackground" class="wide-btn secondary-btn">Hintergrundbild entfernen</button><div class="field"><label>Bildgröße</label><select id="canvasBackgroundSize"><option value="cover">Ausfüllen</option><option value="contain">Ganzes Bild zeigen</option><option value="100% 100%">Strecken</option></select></div></div><div class="empty-state compact-empty"><b>Kein Element ausgewählt</b><p>Wähle ein Element aus oder bearbeite hier den Hintergrund der Arbeitsfläche.</p></div>';
     $("canvasBackgroundSize").value=state.project.backgroundSize||"cover";
     $("chooseCanvasBackground").onclick=()=>{state.assetTarget="background";$("assetFile").click()};
-    $("removeCanvasBackground").onclick=()=>{state.project.backgroundImage="";renderAll()};
-    $("canvasBackgroundSize").onchange=e=>{state.project.backgroundSize=e.target.value;renderCanvas()};
+    $("removeCanvasBackground").onclick=()=>{state.project.backgroundImage="";persistProject();renderAll()};
+    $("canvasBackgroundSize").onchange=e=>{state.project.backgroundSize=e.target.value;persistProject();renderCanvas()};
     return;
   }
   const general='<div class="property-group"><h4>Inhalt</h4><div class="field"><label>Name</label><input data-prop="name"></div><div class="field"><label>Text</label><input data-prop="text"></div></div><div class="property-group"><h4>Position und Größe</h4><div class="field"><label>X-Position</label><input data-prop="x" type="number"></div><div class="field"><label>Y-Position</label><input data-prop="y" type="number"></div><div class="field"><label>Breite</label><input data-prop="width" type="number"></div><div class="field"><label>Höhe</label><input data-prop="height" type="number"></div><div class="field"><label>Drehung</label><input data-prop="rotation" type="number"></div></div><div class="property-group"><h4>Darstellung</h4><div class="field"><label>Textfarbe</label><input data-prop="color" type="color"></div><div class="field"><label>Hintergrund</label><input data-prop="background" type="text"></div><div class="field"><label>Schriftgröße</label><input data-prop="fontSize" type="number"></div><div class="field"><label>Deckkraft</label><input data-prop="opacity" type="number" min="0" max="1" step=".1"></div><div class="field"><label>Ecken</label><input data-prop="radius" type="number"></div></div>';
   if(el.type==="image"){
     host.innerHTML='<div class="property-group"><h4>Bildinhalt</h4><p class="help-text">Wähle ein Bild von deinem Gerät aus. Es wird in deinem Projekt gespeichert.</p><button id="chooseElementImage" class="wide-btn">Bild auswählen</button><button id="removeElementImage" class="wide-btn secondary-btn">Bild entfernen</button><div class="field"><label>Bildname</label><input data-prop="name"></div><div class="field"><label>Bildanpassung</label><select data-prop="objectFit"><option value="cover">Ausfüllen</option><option value="contain">Ganzes Bild</option><option value="fill">Strecken</option></select></div></div>'+general;
     $("chooseElementImage").onclick=()=>{state.assetTarget="element";$("assetFile").click()};
-    $("removeElementImage").onclick=()=>{el.src="";renderAll()};
+    $("removeElementImage").onclick=()=>{el.src="";persistProject();renderAll()};
   } else if(el.type==="button"){
     host.innerHTML='<div class="inspector-tabs"><button class="inspector-tab '+(state.propertyTab==="general"?"active":"")+'" data-inspector-tab="general">Allgemein</button><button class="inspector-tab '+(state.propertyTab==="commands"?"active":"")+'" data-inspector-tab="commands">Commands</button></div><div id="inspectorBody"></div>';
     const body=$("inspectorBody");
@@ -54,10 +55,10 @@ export function renderProperties() {
         body.innerHTML='<div class="property-group"><h4>Aktion beim Anklicken</h4><p class="help-text">Wähle aus, was dein Button später auf der erstellten Webseite machen soll.</p><div class="field stacked-field"><label>Command auswählen</label><select id="buttonCommand"><option value="none">Keine Aktion</option><option value="code">Eigenen JavaScript-Code</option><option value="url">Link öffnen</option></select></div><div id="commandValueWrap"></div></div><p class="help-text">Eigener Code wird für den HTML-Export gespeichert. Führe nur Code aus, den du selbst kennst und dem du vertraust.</p>';
         const select=$("buttonCommand");select.value=el.command.type||"none";
         const update=()=>{const v=select.value;el.command.type=v;const wrap=$("commandValueWrap");if(v==="code")wrap.innerHTML='<label class="field-label">JavaScript-Code</label><textarea id="commandValue" class="command-editor" placeholder="console.log(\'Hallo Welt!\');"></textarea>';else if(v==="url")wrap.innerHTML='<label class="field-label">Webadresse</label><input id="commandValue" class="command-input" placeholder="https://beispiel.de">';else if(["show","hide","toggle"].includes(v))wrap.innerHTML='<label class="field-label">Element-ID</label><input id="commandValue" class="command-input" placeholder="z. B. info-box">';else wrap.innerHTML="";
-        const field=$("commandValue");if(field){field.value=el.command.value||"";field.onchange=()=>{el.command.value=field.value};field.oninput=()=>{el.command.value=field.value};}};
-        select.onchange=()=>{el.command.value="";update()};update();
+        const field=$("commandValue");if(field){field.value=el.command.value||"";field.onchange=()=>{el.command.value=field.value;persistProject()};field.oninput=()=>{el.command.value=field.value};}};
+        select.onchange=()=>{el.command.value="";update();persistProject()};update();
       }
-      body.querySelectorAll("[data-prop]").forEach(input=>{const key=input.dataset.prop;input.value=el[key]??"";input.addEventListener("change",()=>{el[key]=input.type==="number"?Number(input.value):input.value;renderAll()})});
+      body.querySelectorAll("[data-prop]").forEach(input=>{const key=input.dataset.prop;input.value=el[key]??"";input.addEventListener("change",()=>{el[key]=input.type==="number"?Number(input.value):input.value;persistProject();renderAll()})});
     };
     host.querySelectorAll("[data-inspector-tab]").forEach(b=>b.onclick=()=>showTab(b.dataset.inspectorTab));
     showTab(state.propertyTab||"general");
