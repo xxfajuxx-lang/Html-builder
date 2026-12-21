@@ -5,10 +5,13 @@ export function renderAll() { renderCanvas(); renderLayers(); renderProperties()
 export function renderCanvas() {
   const canvas = $("designCanvas"); canvas.innerHTML = "";
   canvas.classList.toggle("grid-on", state.grid);
-  canvas.style.backgroundImage = state.project.backgroundImage ? "url(\"" + state.project.backgroundImage + "\")" : "";
-  canvas.style.backgroundSize = state.project.backgroundSize || "cover";
-  canvas.style.backgroundPosition = "center";
-  canvas.style.backgroundRepeat = "no-repeat";
+  const backgroundLayers=[];
+  if(state.grid) backgroundLayers.push("linear-gradient(#e9edf455 1px,transparent 1px)","linear-gradient(90deg,#e9edf455 1px,transparent 1px)");
+  if(state.project.backgroundImage) backgroundLayers.push('url("'+state.project.backgroundImage+'")');
+  canvas.style.backgroundImage=backgroundLayers.length?backgroundLayers.join(", "):"none";
+  canvas.style.backgroundSize=(state.grid?"20px 20px, 20px 20px"+(state.project.backgroundImage?", ":""):"")+(state.project.backgroundImage?(state.project.backgroundSize||"cover"):"");
+  canvas.style.backgroundPosition=state.grid?"left top, left top, center":"center";
+  canvas.style.backgroundRepeat=state.grid?"repeat, repeat, no-repeat":"no-repeat";
   canvas.style.transform = "scale(" + state.zoom + ")";
   $("zoomValue").textContent = Math.round(state.zoom * 100) + "%";
   $("canvasPageName").textContent = page().name;
