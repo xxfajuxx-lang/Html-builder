@@ -84,7 +84,7 @@ export function renderCode() {
     const c=el.command||{};
     if(tag==="button"&&c.type==="code"&&c.value)action=' onclick="'+esc(c.value)+'"';
     if(tag==="button"&&c.type==="url"&&c.value)action=' onclick="window.open('+esc(js(c.value))+', &quot;_blank&quot;, &quot;noopener&quot;)"';
-    const src=tag==="img"?' src="'+esc(el.src||"")+'" alt="'+esc(el.name)+'"':"";
+    const src=tag==="img"?' src="'+esc(el.src||"")+'" alt="'+esc(el.name)+'"':tag==="iframe"?' src="'+esc(el.url||el.text||"about:blank")+'" title="'+esc(el.name||"Webviewer")+'" loading="lazy" sandbox="allow-scripts allow-forms allow-popups"':"";
     return '<'+tag+' id="'+esc(el.id)+'"'+src+action+' style="position:absolute;left:'+el.x+'px;top:'+el.y+'px;width:'+el.width+'px;height:'+el.height+'px;color:'+el.color+';background:'+el.background+';font-size:'+el.fontSize+'px;border-radius:'+(el.radius||0)+'px;opacity:'+el.opacity+';object-fit:'+(el.objectFit||'cover')+'">'+content+'</'+tag+'>';
   }).join("\n");
   $("codeEditor").value=state.codeView==="html"?'<!doctype html>\n<html lang="de">\n<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+p.name+'</title></head>\n<body>\n<div style="position:relative;width:960px;height:600px;'+(state.project.backgroundImage?'background-image:url('+state.project.backgroundImage+');background-size:'+(state.project.backgroundSize||"cover")+';background-position:center;':'')+'">\n'+html+'\n</div>\n</body>\n</html>':state.codeView==="css"?"/* CSS für dein Projekt */\n.design-canvas { background: white; }":state.codeView==="js"?"// JavaScript für dein Projekt\nconsole.log('HTML Studio Projekt geladen');":"";
