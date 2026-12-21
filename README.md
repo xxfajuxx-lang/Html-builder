@@ -50,6 +50,7 @@ Unter **Actions → HTML Studio Desktop Builds → Run workflow** kann ein Build
 - Projektdateien im JSON-basierten Format `.htmlstudio.json` speichern und öffnen
 - HTML-Export mit eingefügten Bildern, Hintergrundbild und gespeicherten Button-Aktionen
 - Bilddateien direkt in Bildelemente einsetzen
+- Webviewer-Element mit URL-Eingabe, eingebetteter Entwurfsansicht und sandboxed iframe im HTML-Export
 - Hintergrundbild für die gesamte Arbeitsfläche mit Anpassung der Bildgröße
 - eigener Commands-Bereich bei Buttons mit Code- und Link-Aktion
 - erste Slash-Commands
