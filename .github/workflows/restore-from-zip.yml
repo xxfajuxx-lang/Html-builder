@@ -1,0 +1,63 @@
+name: Restore project from uploaded ZIP
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: restore-html-studio
+  cancel-in-progress: false
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Validate and extract project archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="Html-builder-fixed.zip"
+          test -f "$archive"
+          python3 - <<'PY'
+          import zipfile
+          from pathlib import PurePosixPath
+          archive = "Html-builder-fixed.zip"
+          with zipfile.ZipFile(archive) as z:
+              for item in z.infolist():
+                  path = PurePosixPath(item.filename)
+                  if path.is_absolute() or ".." in path.parts:
+                      raise SystemExit(f"Unsafe archive path: {item.filename}")
+              names = z.namelist()
+              if not any(n.startswith("Html-builder-main/") for n in names):
+                  raise SystemExit("Expected Html-builder-main/ folder was not found.")
+              z.extractall(".restore-temp")
+          PY
+          test -f ".restore-temp/Html-builder-main/package.json"
+          test -f ".restore-temp/Html-builder-main/index.html"
+          cp -a .restore-temp/Html-builder-main/. .
+          rm -rf .restore-temp
+          rm -f "$archive"
+          test -f package.json
+          test -f src-tauri/tauri.conf.json
+
+      - name: Commit restored project files
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No extracted changes to commit."
+            exit 0
+          fi
+          git commit -m "Restore HTML Studio project from ZIP archive"
+          git push origin HEAD:main
