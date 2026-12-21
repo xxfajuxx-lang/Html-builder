@@ -15,6 +15,7 @@ $("designCanvas").addEventListener("pointermove",e=>{if(!drag)return;const p=poi
 window.addEventListener("pointerup",()=>{if(drag){drag=null;changed()}});
 
 window.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){if(!$("mediaModal").classList.contains("hidden"))closeMedia();else $("settingsModal").classList.add("hidden");}
   const mod=e.ctrlKey||e.metaKey;
   if(mod&&e.key.toLowerCase()==="s"){e.preventDefault();$("saveBtn").click()}
   if(mod&&e.key.toLowerCase()==="z"){e.preventDefault();$("undoBtn").click()}
@@ -25,7 +26,7 @@ window.addEventListener("keydown",e=>{
 
 $("undoBtn").onclick=()=>{if(restoreHistory(state.historyIndex-1))changed();else notify("Nichts zum Rückgängigmachen.")};
 $("redoBtn").onclick=()=>{if(restoreHistory(state.historyIndex+1))changed();else notify("Nichts zum Wiederholen.")};
-$("gridBtn").onclick=()=>{state.grid=!state.grid;$("gridBtn").classList.toggle("active",state.grid);renderCanvas()};
+$("gridBtn").onclick=()=>{state.grid=!state.grid;prefs.grid=state.grid;localStorage.setItem(prefsKey,JSON.stringify(prefs));$("gridBtn").classList.toggle("active",state.grid);renderCanvas()};
 $("backgroundBtn").onclick=()=>{state.selectedId=null;renderAll();state.assetTarget="background";$("assetFile").click()};
 $("assetFile").onchange=e=>{const file=e.target.files[0];if(!file)return;if(!file.type.startsWith("image/")){notify("Bitte eine Bilddatei auswählen.");e.target.value="";return;}if(file.size>4*1024*1024){notify("Das Bild ist zu groß. Bitte maximal 4 MB verwenden.");e.target.value="";return;}const reader=new FileReader();reader.onload=()=>{if(state.assetTarget==="background"){state.project.backgroundImage=reader.result;state.project.backgroundSize=state.project.backgroundSize||"cover";notify("Hintergrundbild übernommen.");}else{const el=selected();if(el&&el.type==="image"){el.src=reader.result;el.objectFit=el.objectFit||"cover";notify("Bild eingefügt.");}else notify("Bitte zuerst ein Bildelement auswählen.");}changed();};reader.onerror=()=>notify("Das Bild konnte nicht gelesen werden.");reader.readAsDataURL(file);e.target.value="";};
 $("zoomIn").onclick=()=>{state.zoom=Math.min(1.5,state.zoom+.1);renderCanvas()};$("zoomOut").onclick=()=>{state.zoom=Math.max(.5,state.zoom-.1);renderCanvas()};$("fitBtn").onclick=()=>{state.zoom=1;renderCanvas()};
@@ -54,7 +55,7 @@ const prefsKey="html-studio-settings";
 const defaults={theme:"light",canvas:"960x600",grid:true,simple:true,autosave:true,snap:false};
 let prefs={...defaults};let mediaStream=null,mediaRecorder=null,mediaChunks=[],facingMode="environment",speechRecognizer=null;
 function openMedia(){$("mediaModal").classList.remove("hidden")}
-function closeMedia(){if(mediaRecorder&&mediaRecorder.state!=="inactive")mediaRecorder.stop();if(mediaStream){mediaStream.getTracks().forEach(t=>t.stop());mediaStream=null}$("mediaPreview").srcObject=null;$("mediaModal").classList.add("hidden")}
+function closeMedia(){if(mediaRecorder&&mediaRecorder.state!=="inactive")mediaRecorder.stop();if(speechRecognizer){speechRecognizer.stop();speechRecognizer=null;}if(mediaStream){mediaStream.getTracks().forEach(t=>t.stop());mediaStream=null}$("mediaPreview").srcObject=null;$("mediaModal").classList.add("hidden")}
 function applyPrefs(){
  document.body.classList.toggle("studio-dark",prefs.theme==="dark");
  $("designCanvas").classList.toggle("grid-on",!!prefs.grid);state.grid=!!prefs.grid;
