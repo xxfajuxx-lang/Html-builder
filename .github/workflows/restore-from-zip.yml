@@ -2,6 +2,10 @@ name: Restore project from uploaded ZIP
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/restore-from-zip.yml'
 
 permissions:
   contents: write
