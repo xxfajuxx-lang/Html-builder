@@ -9,6 +9,15 @@ const catalog={basic:[["heading","T Überschrift"],["text","≡ Text"],["button"
 function library(){const q=$("elementSearch").value.toLowerCase(),items=catalog[state.activeTab]||catalog.basic;$("elementLibrary").innerHTML="";items.filter(x=>x[1].toLowerCase().includes(q)).forEach(([type,label])=>{const b=document.createElement("button");b.className="element-card";b.innerHTML='<span class="element-icon">'+label.slice(0,1)+'</span><span></span>';b.querySelector("span:last-child").textContent=label.slice(2);b.onclick=()=>add(type);$("elementLibrary").append(b)})}
 function point(e){const r=$("designCanvas").getBoundingClientRect();return{x:(e.clientX-r.left)/state.zoom,y:(e.clientY-r.top)/state.zoom}}
 $("elementLibrary").addEventListener("click",()=>{});$("elementSearch").oninput=library;
+$("designCanvas").addEventListener("click",e=>{
+ const quick=e.target.closest("[data-quick-add]");if(quick){add(quick.dataset.quickAdd);return;}
+ if(e.target.closest("[data-quick-template]")){
+  const title=createElement("heading");Object.assign(title,{text:"Deine neue Website",x:90,y:70,width:600,height:70,fontSize:38});
+  const intro=createElement("text");Object.assign(intro,{text:"Stelle dein Projekt vor und erzähle Besuchern, worum es geht.",x:95,y:165,width:570,height:65,fontSize:18});
+  const action=createElement("button");Object.assign(action,{text:"Mehr erfahren",x:95,y:260,width:165,height:48});
+  page().elements.push(title,intro,action);state.selectedId=title.id;changed();notify("Landingpage-Grundgerüst erstellt. Jetzt kannst du alles anpassen.");
+ }
+});
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");state.activeTab=b.dataset.tab;library()});
 $("designCanvas").addEventListener("pointerdown",e=>{const node=e.target.closest(".design-item");if(!node){state.selectedId=null;renderAll();return}const el=page().elements.find(x=>x.id===node.dataset.id);state.selectedId=el.id;renderAll();if(el.locked)return;const p=point(e);drag={el,startX:p.x,startY:p.y,x:el.x,y:el.y,resize:e.target.classList.contains("resize-handle")};$("designCanvas").setPointerCapture(e.pointerId)});
 $("designCanvas").addEventListener("pointermove",e=>{if(!drag)return;const p=point(e),dx=p.x-drag.startX,dy=p.y-drag.startY;if(drag.resize){drag.el.width=Math.max(30,drag.el.width+dx);drag.el.height=Math.max(20,drag.el.height+dy);drag.startX=p.x;drag.startY=p.y}else{drag.el.x=Math.max(0,drag.x+dx);drag.el.y=Math.max(0,drag.y+dy);if(prefs.snap){drag.el.x=Math.round(drag.el.x/20)*20;drag.el.y=Math.round(drag.el.y/20)*20}}renderCanvas()});
