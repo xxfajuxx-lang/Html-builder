@@ -13,3 +13,28 @@
 .command-input{display:block;width:100%;margin-top:7px;padding:8px;border:1px solid #dce2eb;border-radius:6px;font:11px inherit}
 .compact-empty{height:auto;min-height:95px}
 .design-item img{display:block}
+
+
+/* Polishing: clearer focus states, refined panels and Webviewer */
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #3478e5;outline-offset:2px}
+.panel,.canvas-area,.bottom-panel{box-shadow:0 2px 8px rgba(28,42,66,.035)}
+.panel-heading strong{letter-spacing:-.15px}
+.element-card{transition:border-color .15s ease,background .15s ease,transform .15s ease}
+.element-card:active{transform:scale(.985)}
+.design-item iframe{display:block;background:#fff;border:0;border-radius:inherit}
+#webviewUrl{width:100%;min-height:34px}
+.command-input:focus,.command-editor:focus{outline:2px solid #3478e5;outline-offset:1px;border-color:#3478e5}
+@media(max-width:1050px){
+  .workspace{grid-template-columns:190px minmax(340px,1fr) 225px}
+  .topbar{gap:8px}
+  .brand{min-width:145px}
+  .project-name{min-width:110px}
+  .project-name input{width:110px}
+  .top-actions{gap:4px}
+  .toolbar-btn{padding:7px}
+}
+@media(max-height:760px){
+  .bottom-panel{height:165px}
+  .canvas-scroll{padding:20px}
+  .panel-heading{height:50px}
+}
