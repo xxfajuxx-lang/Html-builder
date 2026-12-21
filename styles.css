@@ -76,3 +76,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .studio-dark .setting-row b{color:#e5eaf2}
 .studio-dark .setting-row select,.studio-dark .media-tool-group select,.studio-dark .media-tool-group textarea{background:#263346;color:#e5eaf2;border-color:#40506a}
 @media(max-width:850px){.settings-grid{grid-template-columns:1fr}.media-layout{grid-template-columns:1fr}.media-preview{min-height:230px}.media-preview video{min-height:230px}.media-tools{max-height:none}}
+
+.simple-mode .bottom-tabs [data-view="js"],.simple-mode .bottom-tabs [data-view="console"]{display:none}
+.simple-mode .bottom-panel{height:150px}
+.simple-mode .panel-heading small{display:none}
+.simple-mode .element-card{min-height:58px}
+.simple-mode .properties .property-group h4{font-size:10px}
+.media-tool-group button:hover{border-color:#9bb9e9;background:#f3f7ff;color:#245fb8}
+.media-tool-group button:focus-visible,.modal-close:focus-visible{outline:2px solid #3478e5;outline-offset:2px}
