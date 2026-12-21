@@ -23,17 +23,17 @@ window.addEventListener("keydown",e=>{
   if((e.key==="Delete"||e.key==="Backspace")&&selected()&&!["INPUT","TEXTAREA"].includes(document.activeElement.tagName)){e.preventDefault();page().elements=page().elements.filter(x=>x.id!==state.selectedId);state.selectedId=null;changed();notify("Element gelöscht.")}
 });
 
-$("undoBtn").onclick=()=>{if(restoreHistory(state.historyIndex-1))renderAll();else notify("Nichts zum Rückgängigmachen.")};
-$("redoBtn").onclick=()=>{if(restoreHistory(state.historyIndex+1))renderAll();else notify("Nichts zum Wiederholen.")};
+$("undoBtn").onclick=()=>{if(restoreHistory(state.historyIndex-1))changed();else notify("Nichts zum Rückgängigmachen.")};
+$("redoBtn").onclick=()=>{if(restoreHistory(state.historyIndex+1))changed();else notify("Nichts zum Wiederholen.")};
 $("gridBtn").onclick=()=>{state.grid=!state.grid;$("gridBtn").classList.toggle("active",state.grid);renderCanvas()};
 $("backgroundBtn").onclick=()=>{state.selectedId=null;renderAll();state.assetTarget="background";$("assetFile").click()};
 $("assetFile").onchange=e=>{const file=e.target.files[0];if(!file)return;if(!file.type.startsWith("image/")){notify("Bitte eine Bilddatei auswählen.");e.target.value="";return;}if(file.size>4*1024*1024){notify("Das Bild ist zu groß. Bitte maximal 4 MB verwenden.");e.target.value="";return;}const reader=new FileReader();reader.onload=()=>{if(state.assetTarget==="background"){state.project.backgroundImage=reader.result;state.project.backgroundSize=state.project.backgroundSize||"cover";notify("Hintergrundbild übernommen.");}else{const el=selected();if(el&&el.type==="image"){el.src=reader.result;el.objectFit=el.objectFit||"cover";notify("Bild eingefügt.");}else notify("Bitte zuerst ein Bildelement auswählen.");}changed();};reader.onerror=()=>notify("Das Bild konnte nicht gelesen werden.");reader.readAsDataURL(file);e.target.value="";};
 $("zoomIn").onclick=()=>{state.zoom=Math.min(1.5,state.zoom+.1);renderCanvas()};$("zoomOut").onclick=()=>{state.zoom=Math.max(.5,state.zoom-.1);renderCanvas()};$("fitBtn").onclick=()=>{state.zoom=1;renderCanvas()};
-$("projectName").onchange=e=>{state.project.name=e.target.value;snapshot();$("saveState").textContent="Projektname geändert"};
+$("projectName").onchange=e=>{state.project.name=e.target.value;changed();notify("Projektname gespeichert.")};
 $("saveBtn").onclick=()=>{const blob=new Blob([JSON.stringify(state.project,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=(state.project.name||"html-studio").replace(/[^a-z0-9-_]/gi,"-")+".htmlstudio.json";a.click();URL.revokeObjectURL(a.href);$("saveState").textContent="Projektdatei heruntergeladen";notify("Projekt gespeichert.")};
 $("openBtn").onclick=()=>$("projectFile").click();
 $("projectFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data.pages))throw Error("Ungültiges Projektformat");state.project=data;state.selectedId=null;$("projectName").value=data.name||"Projekt";snapshot();renderAll();notify("Projekt geöffnet.")}catch(err){notify("Datei konnte nicht geöffnet werden: "+err.message)}e.target.value=""};
-$("newBtn").onclick=()=>{if(!confirm("Neues Projekt erstellen? Nicht gespeicherte Änderungen gehen verloren."))return;state.project={name:"Neues Projekt",pages:[{id:"page-home",name:"Startseite",elements:[]}],activePageId:"page-home",version:1};state.selectedId=null;$("projectName").value=state.project.name;snapshot();renderAll();notify("Neues Projekt erstellt.")};
+$("newBtn").onclick=()=>{if(!confirm("Neues Projekt erstellen? Nicht gespeicherte Änderungen gehen verloren."))return;state.project={name:"Neues Projekt",pages:[{id:"page-home",name:"Startseite",elements:[]}],activePageId:"page-home",version:1,backgroundImage:"",backgroundSize:"cover"};state.selectedId=null;$("projectName").value=state.project.name;changed();notify("Neues Projekt erstellt.")};
 $("exportBtn").onclick=()=>{
   const previousView=state.codeView;
   state.codeView="html";
