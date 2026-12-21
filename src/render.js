@@ -16,6 +16,7 @@ export function renderCanvas() {
     const node = document.createElement("div"); node.className = "design-item" + (el.id === state.selectedId ? " selected" : "") + (el.locked ? " locked" : "");
     node.dataset.id = el.id; Object.assign(node.style,{left:el.x+"px",top:el.y+"px",width:el.width+"px",height:el.height+"px",fontSize:el.fontSize+"px",color:el.color,background:el.background,borderRadius:(el.radius||0)+"px",opacity:el.opacity,transform:"rotate("+(el.rotation||0)+"deg)"});
     if (el.type === "image" && el.src) { const img=document.createElement("img");img.src=el.src;img.alt=el.name;img.style.cssText="width:100%;height:100%;object-fit:"+(el.objectFit||"cover")+";pointer-events:none";node.append(img); }
+    else if (el.type === "webview") { const frame=document.createElement("iframe");const address=el.url||el.text||"";frame.src=/^https?:\/\//i.test(address)?address:"about:blank";frame.title=el.name||"Webviewer";frame.setAttribute("sandbox","allow-scripts allow-forms allow-popups");frame.style.cssText="width:100%;height:100%;border:0;pointer-events:none;background:#fff";node.append(frame); }
     else if (el.type === "input") { const input=document.createElement("input");input.placeholder=el.text;input.style.cssText="width:90%;padding:7px;border:1px solid #cbd5e1;border-radius:4px;background:transparent;color:inherit";node.append(input); }
     else if (el.type === "button") { const b=document.createElement("button");b.textContent=el.text;b.style.cssText="width:100%;height:100%;background:transparent;border:0;color:inherit;font:inherit";node.append(b); }
     else { node.textContent=el.text; node.style.whiteSpace="pre-wrap"; node.style.textAlign=el.type==="heading"?"left":"center"; }
@@ -39,7 +40,11 @@ export function renderProperties() {
     return;
   }
   const general='<div class="property-group"><h4>Inhalt</h4><div class="field"><label>Name</label><input data-prop="name"></div><div class="field"><label>Text</label><input data-prop="text"></div></div><div class="property-group"><h4>Position und Größe</h4><div class="field"><label>X-Position</label><input data-prop="x" type="number"></div><div class="field"><label>Y-Position</label><input data-prop="y" type="number"></div><div class="field"><label>Breite</label><input data-prop="width" type="number"></div><div class="field"><label>Höhe</label><input data-prop="height" type="number"></div><div class="field"><label>Drehung</label><input data-prop="rotation" type="number"></div></div><div class="property-group"><h4>Darstellung</h4><div class="field"><label>Textfarbe</label><input data-prop="color" type="color"></div><div class="field"><label>Hintergrund</label><input data-prop="background" type="text"></div><div class="field"><label>Schriftgröße</label><input data-prop="fontSize" type="number"></div><div class="field"><label>Deckkraft</label><input data-prop="opacity" type="number" min="0" max="1" step=".1"></div><div class="field"><label>Ecken</label><input data-prop="radius" type="number"></div></div>';
-  if(el.type==="image"){
+  if(el.type==="webview"){
+    host.innerHTML='<div class="property-group"><h4>Webviewer</h4><p class="help-text">Zeigt eine Webseite direkt im Entwurf. Manche Seiten blockieren Einbettungen.</p><div class="field stacked-field"><label>Webadresse</label><input id="webviewUrl" class="command-input" type="url" placeholder="https://beispiel.de"></div><button id="applyWebviewUrl" class="wide-btn">Adresse übernehmen</button></div>'+general;
+    const urlField=$("webviewUrl");urlField.value=el.url||el.text||"";
+    $("applyWebviewUrl").onclick=()=>{const value=urlField.value.trim();if(!/^https?:\/\//i.test(value)){urlField.setCustomValidity("Bitte eine vollständige http://- oder https://-Adresse eingeben.");urlField.reportValidity();return;}urlField.setCustomValidity("");el.url=value;el.text=value;persistProject();renderAll()};
+  } else if(el.type==="image"){
     host.innerHTML='<div class="property-group"><h4>Bildinhalt</h4><p class="help-text">Wähle ein Bild von deinem Gerät aus. Es wird in deinem Projekt gespeichert.</p><button id="chooseElementImage" class="wide-btn">Bild auswählen</button><button id="removeElementImage" class="wide-btn secondary-btn">Bild entfernen</button><div class="field"><label>Bildname</label><input data-prop="name"></div><div class="field"><label>Bildanpassung</label><select data-prop="objectFit"><option value="cover">Ausfüllen</option><option value="contain">Ganzes Bild</option><option value="fill">Strecken</option></select></div></div>'+general;
     $("chooseElementImage").onclick=()=>{state.assetTarget="element";$("assetFile").click()};
     $("removeElementImage").onclick=()=>{el.src="";persistProject();renderAll()};
@@ -64,7 +69,7 @@ export function renderProperties() {
     showTab(state.propertyTab||"general");
     return;
   } else host.innerHTML=general;
-  host.querySelectorAll("[data-prop]").forEach(input=>{const key=input.dataset.prop;input.value=el[key]??"";input.addEventListener("change",()=>{el[key]=input.type==="number"?Number(input.value):input.value;renderAll()})});
+  host.querySelectorAll("[data-prop]").forEach(input=>{const key=input.dataset.prop;input.value=el[key]??"";input.addEventListener("change",()=>{el[key]=input.type==="number"?Number(input.value):input.value;persistProject();renderAll()})});
   const del=document.createElement("button");del.id="deleteSelected";del.className="wide-btn danger-btn";del.textContent="Element löschen";host.append(del);
   del.onclick=()=>{page().elements=page().elements.filter(x=>x.id!==el.id);state.selectedId=null;renderAll()};
 }
@@ -73,8 +78,8 @@ export function renderCode() {
   const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
   const js=s=>JSON.stringify(String(s??"")).replace(/</g,"\\u003c");
   let html=p.elements.map(el=>{
-    const tag=el.type==="heading"?"h2":el.type==="button"?"button":el.type==="input"?"input":el.type==="image"?"img":"div";
-    const content=tag==="input"||tag==="img"?"":esc(el.text);
+    const tag=el.type==="heading"?"h2":el.type==="button"?"button":el.type==="input"?"input":el.type==="image"?"img":el.type==="webview"?"iframe":"div";
+    const content=tag==="input"||tag==="img"||tag==="iframe"?"":esc(el.text);
     let action="";
     const c=el.command||{};
     if(tag==="button"&&c.type==="code"&&c.value)action=' onclick="'+esc(c.value)+'"';
