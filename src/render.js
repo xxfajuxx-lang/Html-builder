@@ -27,7 +27,7 @@ export function renderCanvas() {
 export function renderLayers() {
   const list=$("layersList");list.innerHTML="";const elements=[...page().elements].reverse();
   $("layerCount").textContent=elements.length+" Elemente";
-  elements.forEach(el=>{const row=document.createElement("div");row.className="layer-row"+(el.id===state.selectedId?" active":"");row.innerHTML='<span>▧</span><span class="layer-name"></span><button title="Sperren">'+(el.locked?"🔒":"·")+'</button>';row.querySelector(".layer-name").textContent=el.name;row.addEventListener("click",e=>{if(e.target.tagName==="BUTTON")return;state.selectedId=el.id;renderAll()});row.querySelector("button").onclick=e=>{e.stopPropagation();el.locked=!el.locked;renderAll()};list.append(row)});
+  elements.forEach(el=>{const row=document.createElement("div");row.className="layer-row"+(el.id===state.selectedId?" active":"");row.innerHTML='<span>▧</span><span class="layer-name"></span><button title="Sperren">'+(el.locked?"🔒":"·")+'</button>';row.querySelector(".layer-name").textContent=el.name;row.addEventListener("click",e=>{if(e.target.tagName==="BUTTON")return;state.selectedId=el.id;renderAll()});row.querySelector("button").onclick=e=>{e.stopPropagation();el.locked=!el.locked;persistProject();renderAll()};list.append(row)});
 }
 export function renderProperties() {
   const host=$("properties"),el=selected();$("propertySubtitle").textContent=el?el.name:"Arbeitsfläche";
@@ -71,7 +71,7 @@ export function renderProperties() {
   } else host.innerHTML=general;
   host.querySelectorAll("[data-prop]").forEach(input=>{const key=input.dataset.prop;input.value=el[key]??"";input.addEventListener("change",()=>{el[key]=input.type==="number"?Number(input.value):input.value;persistProject();renderAll()})});
   const del=document.createElement("button");del.id="deleteSelected";del.className="wide-btn danger-btn";del.textContent="Element löschen";host.append(del);
-  del.onclick=()=>{page().elements=page().elements.filter(x=>x.id!==el.id);state.selectedId=null;renderAll()};
+  del.onclick=()=>{page().elements=page().elements.filter(x=>x.id!==el.id);state.selectedId=null;persistProject();renderAll()};
 }
 export function renderCode() {
   const p=page();
