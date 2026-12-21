@@ -95,6 +95,7 @@ export function renderProperties() {
 }
 export function renderCode() {
   const p=page();
+  if(state.project.rawHtml!==null && state.codeView==="html"){ $("codeEditor").value=state.project.rawHtml; return; }
   const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
   const js=s=>JSON.stringify(String(s??"")).replace(/</g,"\\u003c");
   let html=p.elements.map(el=>{
