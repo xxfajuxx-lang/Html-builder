@@ -50,7 +50,9 @@ Unter **Actions → HTML Studio Desktop Builds → Run workflow** kann ein Build
 - Projektdateien im JSON-basierten Format `.htmlstudio.json` speichern und öffnen
 - einfacher HTML-Export
 - erste Slash-Commands
-- Tauri-Desktop-Konfiguration und plattformübergreifender GitHub-Actions-Build
+- Tauri-Desktop-Konfiguration
+- Linux-Build-Workflow für DEB und AppImage
+- automatisierte Node-Projekttests und Frontend-Build-Prüfung
 
 **Noch in Entwicklung**
 - vollständige, bidirektionale HTML-/CSS-/JavaScript-Codebearbeitung
@@ -82,5 +84,5 @@ Das Projekt wird als JSON gespeichert. Kernfelder sind `name`, `version`, `activ
 
 - Es werden keine Cloud-Dienste oder kostenpflichtigen Laufzeitdienste benötigt.
 - Für die Entwicklung und das Erstellen nativer Pakete werden Node.js, Rust und die jeweiligen Betriebssystem-Buildwerkzeuge benötigt.
-- Der GitHub-Actions-Build wurde eingerichtet, aber ein erfolgreicher Lauf ist erst bestätigt, wenn der Workflow in GitHub Actions grün abgeschlossen ist.
+- Linux-Build und CI-Workflows sind eingerichtet. Ein erfolgreicher Paket-Build ist erst bestätigt, wenn GitHub Actions grün abgeschlossen ist und die Artefakte erzeugt wurden.
 - Die Weboberfläche ist nicht durch bloßes Öffnen der HTML-Datei per `file://` zuverlässig startbar, da sie JavaScript-Module verwendet. Nutze `npm run dev` oder Tauri.
