@@ -86,3 +86,15 @@ Das Projekt wird als JSON gespeichert. Kernfelder sind `name`, `version`, `activ
 - Für die Entwicklung und das Erstellen nativer Pakete werden Node.js, Rust und die jeweiligen Betriebssystem-Buildwerkzeuge benötigt.
 - Linux-Build und CI-Workflows sind eingerichtet. Ein erfolgreicher Paket-Build ist erst bestätigt, wenn GitHub Actions grün abgeschlossen ist und die Artefakte erzeugt wurden.
 - Die Weboberfläche ist nicht durch bloßes Öffnen der HTML-Datei per `file://` zuverlässig startbar, da sie JavaScript-Module verwendet. Nutze `npm run dev` oder Tauri.
+
+
+## Windows-Unterstützung
+
+Für Windows-Geräte mit Intel- oder AMD-64-Bit-Prozessoren gibt es einen eigenen Workflow. Er erstellt einen MSI-Installer und einen EXE-Installer (NSIS).
+
+1. GitHub öffnen und zu **Actions** wechseln.
+2. **HTML Studio · Windows Build** auswählen.
+3. **Run workflow** starten.
+4. Nach erfolgreichem Abschluss das Artefakt `html-studio-windows-x86_64` herunterladen und entpacken.
+
+Der Workflow prüft vorher mit `npm test` und `npm run build`, ob Tests und Frontend-Build erfolgreich sind. Windows-ARM-Geräte benötigen einen eigenen ARM64-Build und sind mit diesem x64-Paket nicht abgedeckt.
