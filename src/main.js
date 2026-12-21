@@ -3,15 +3,15 @@ import { renderAll, renderCanvas } from "./render.js";
 import { runCommand } from "./commands.js";
 const $=id=>document.getElementById(id);let drag=null,toastTimer;
 function notify(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2200);$("codeStatus").textContent=msg}
-function changed(){snapshot();try{localStorage.setItem("html-studio-autosave",JSON.stringify(state.project));$("saveState").textContent="Automatisch lokal gesichert"}catch{$("saveState").textContent="Änderungen noch nicht lokal gesichert"}renderAll()}
-function add(type){const el=createElement(type);page().elements.push(el);state.selectedId=el.id;changed();notify(el.name+" hinzugefügt.")}
-const catalog={basic:[["heading","T Überschrift"],["text","≡ Text"],["button","▣ Button"],["input","⌁ Eingabefeld"],["divider","― Trennlinie"],["card","▤ Karte"]],layout:[["box","□ Container"],["card","▤ Karte"],["divider","― Trennlinie"]],media:[["image","▧ Bild"],["webview","▣ Webviewer"]]};
+function changed(){snapshot();if(prefs.autosave){try{localStorage.setItem("html-studio-autosave",JSON.stringify(state.project));$("saveState").textContent="Automatisch lokal gesichert"}catch{$("saveState").textContent="Änderungen noch nicht lokal gesichert"}}renderAll()}
+function add(type){if(["cameraTool","photoTool","videoTool","screenTool","audioTool","speechTool","qrTool","scanTool"].includes(type)){openMedia();const actions={cameraTool:"cameraStart",photoTool:"cameraStart",videoTool:"cameraStart",screenTool:"screenRecord",audioTool:"audioRecord",speechTool:"speechStart"};if(actions[type])setTimeout(()=>$ (actions[type]).click(),120);else notify("QR- und Barcode-Scanner werden als nächster Medienbaustein ergänzt.");return;}const el=createElement(type);page().elements.push(el);state.selectedId=el.id;changed();notify(el.name+" hinzugefügt.")}
+const catalog={basic:[["heading","T Überschrift"],["text","≡ Text"],["button","▣ Button"],["input","⌁ Eingabefeld"],["divider","― Trennlinie"],["card","▤ Karte"]],layout:[["box","□ Container"],["card","▤ Karte"],["divider","― Trennlinie"]],media:[["image","▧ Bild"],["webview","▣ Webviewer"]],camera:[["cameraTool","◉ Live-Kamera"],["photoTool","▣ Foto aufnehmen"],["videoTool","▣ Video aufnehmen"],["screenTool","▣ Bildschirmaufnahme"],["audioTool","♫ Audio aufnehmen"],["speechTool","◉ Sprache zu Text"],["qrTool","▦ QR-Code"],["scanTool","⌗ Barcode-Scanner"]]};
 function library(){const q=$("elementSearch").value.toLowerCase(),items=catalog[state.activeTab]||catalog.basic;$("elementLibrary").innerHTML="";items.filter(x=>x[1].toLowerCase().includes(q)).forEach(([type,label])=>{const b=document.createElement("button");b.className="element-card";b.innerHTML='<span class="element-icon">'+label.slice(0,1)+'</span><span></span>';b.querySelector("span:last-child").textContent=label.slice(2);b.onclick=()=>add(type);$("elementLibrary").append(b)})}
 function point(e){const r=$("designCanvas").getBoundingClientRect();return{x:(e.clientX-r.left)/state.zoom,y:(e.clientY-r.top)/state.zoom}}
 $("elementLibrary").addEventListener("click",()=>{});$("elementSearch").oninput=library;
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");state.activeTab=b.dataset.tab;library()});
 $("designCanvas").addEventListener("pointerdown",e=>{const node=e.target.closest(".design-item");if(!node){state.selectedId=null;renderAll();return}const el=page().elements.find(x=>x.id===node.dataset.id);state.selectedId=el.id;renderAll();if(el.locked)return;const p=point(e);drag={el,startX:p.x,startY:p.y,x:el.x,y:el.y,resize:e.target.classList.contains("resize-handle")};$("designCanvas").setPointerCapture(e.pointerId)});
-$("designCanvas").addEventListener("pointermove",e=>{if(!drag)return;const p=point(e),dx=p.x-drag.startX,dy=p.y-drag.startY;if(drag.resize){drag.el.width=Math.max(30,drag.el.width+dx);drag.el.height=Math.max(20,drag.el.height+dy);drag.startX=p.x;drag.startY=p.y}else{drag.el.x=Math.max(0,drag.x+dx);drag.el.y=Math.max(0,drag.y+dy)}renderCanvas()});
+$("designCanvas").addEventListener("pointermove",e=>{if(!drag)return;const p=point(e),dx=p.x-drag.startX,dy=p.y-drag.startY;if(drag.resize){drag.el.width=Math.max(30,drag.el.width+dx);drag.el.height=Math.max(20,drag.el.height+dy);drag.startX=p.x;drag.startY=p.y}else{drag.el.x=Math.max(0,drag.x+dx);drag.el.y=Math.max(0,drag.y+dy);if(prefs.snap){drag.el.x=Math.round(drag.el.x/20)*20;drag.el.y=Math.round(drag.el.y/20)*20}}renderCanvas()});
 window.addEventListener("pointerup",()=>{if(drag){drag=null;changed()}});
 
 window.addEventListener("keydown",e=>{
@@ -49,4 +49,54 @@ document.querySelectorAll(".bottom-tab").forEach(b=>b.onclick=()=>{document.quer
 $("previewBtn").onclick=()=>{state.codeView="preview";document.querySelector('[data-view="preview"]').click()};
 $("toggleBottom").onclick=()=>{$("bottomPanel").style.height=$("bottomPanel").style.height==="38px"?"205px":"38px"};
 $("codeEditor").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.shiftKey){e.preventDefault();const line=e.target.value.slice(0,e.target.selectionStart).split("\n").pop();if(line.trim().startsWith("/")){runCommand(line,notify);changed()}}});
+
+const prefsKey="html-studio-settings";
+const defaults={theme:"light",canvas:"960x600",grid:true,simple:true,autosave:true,snap:false};
+let prefs={...defaults};let mediaStream=null,mediaRecorder=null,mediaChunks=[],facingMode="environment",speechRecognizer=null;
+function openMedia(){$("mediaModal").classList.remove("hidden")}
+function closeMedia(){if(mediaRecorder&&mediaRecorder.state!=="inactive")mediaRecorder.stop();if(mediaStream){mediaStream.getTracks().forEach(t=>t.stop());mediaStream=null}$("mediaPreview").srcObject=null;$("mediaModal").classList.add("hidden")}
+function applyPrefs(){
+ document.body.classList.toggle("studio-dark",prefs.theme==="dark");
+ $("designCanvas").classList.toggle("grid-on",!!prefs.grid);state.grid=!!prefs.grid;
+ const [w,h]=prefs.canvas.split("x").map(Number);$("designCanvas").style.width=w+"px";$("designCanvas").style.height=h+"px";
+ document.body.classList.toggle("simple-mode",!!prefs.simple);
+}
+function openSettings(){
+ $("settingTheme").value=prefs.theme;$("settingCanvas").value=prefs.canvas;$("settingGrid").checked=prefs.grid;$("settingSimple").checked=prefs.simple;$("settingAutosave").checked=prefs.autosave;$("settingSnap").checked=prefs.snap;
+ $("settingsModal").classList.remove("hidden");
+}
+$("settingsBtn").onclick=openSettings;
+$("mediaCenterBtn").onclick=openMedia;
+document.querySelectorAll("[data-close-modal]").forEach(b=>b.onclick=()=>{if(b.dataset.closeModal==="mediaModal")closeMedia();else $(b.dataset.closeModal).classList.add("hidden")});
+document.querySelectorAll(".modal-backdrop").forEach(m=>m.addEventListener("click",e=>{if(e.target===m){if(m.id==="mediaModal")closeMedia();else m.classList.add("hidden")}}));
+$("saveSettingsBtn").onclick=()=>{
+ prefs={theme:$("settingTheme").value,canvas:$("settingCanvas").value,grid:$("settingGrid").checked,simple:$("settingSimple").checked,autosave:$("settingAutosave").checked,snap:$("settingSnap").checked};
+ localStorage.setItem(prefsKey,JSON.stringify(prefs));applyPrefs();$("settingsModal").classList.add("hidden");notify("Einstellungen übernommen und lokal gespeichert.");
+};
+try{prefs={...defaults,...JSON.parse(localStorage.getItem(prefsKey)||"{}")}}catch{}applyPrefs();
+async function startCamera(){
+ try{if(mediaStream)mediaStream.getTracks().forEach(t=>t.stop());const [width,height]=$("cameraResolution").value.split("x").map(Number);mediaStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facingMode},width:{ideal:width},height:{ideal:height}},audio:false});$("mediaPreview").srcObject=mediaStream;$("mediaPreview").classList.remove("hidden");$("mediaPlaceholder").classList.add("hidden");$("mediaStatus").textContent="Kamera aktiv · "+width+" × "+height;}
+ catch(err){$("mediaStatus").textContent="Kamera nicht verfügbar: "+(err.message||err.name)+". Prüfe die Geräteberechtigung.";}
+}
+$("cameraStart").onclick=startCamera;
+$("cameraFlip").onclick=()=>{facingMode=facingMode==="user"?"environment":"user";startCamera()};
+$("cameraPhoto").onclick=()=>{
+ const v=$("mediaPreview");if(!v.videoWidth){$("mediaStatus").textContent="Starte zuerst die Kamera.";return;}
+ const canvas=$("photoCanvas");canvas.width=v.videoWidth;canvas.height=v.videoHeight;canvas.getContext("2d").drawImage(v,0,0);
+ canvas.toBlob(blob=>{if(!blob)return;download(new Uint8Array([]),"", "application/octet-stream");const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="html-studio-foto.png";a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);$("mediaStatus").textContent="Foto aufgenommen und gespeichert."},"image/png");
+};
+function beginRecording(stream,label){
+ if(!window.MediaRecorder){$("mediaStatus").textContent="MediaRecorder wird von diesem Gerät nicht unterstützt.";return;}
+ mediaChunks=[];try{mediaRecorder=new MediaRecorder(stream);mediaRecorder.ondataavailable=e=>{if(e.data.size)mediaChunks.push(e.data)};mediaRecorder.onstop=()=>{const blob=new Blob(mediaChunks,{type:mediaRecorder.mimeType||"video/webm"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="html-studio-"+label+"."+(blob.type.includes("audio")?"webm":"webm");a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);$("mediaStatus").textContent=label+" fertig und lokal gespeichert.";};mediaRecorder.start();$("mediaStatus").textContent=label+" läuft. Zum Beenden auf Aufnahme stoppen klicken."}catch(err){$("mediaStatus").textContent="Aufnahme konnte nicht gestartet werden: "+err.message}
+}
+$("videoRecord").onclick=async()=>{if(!mediaStream)await startCamera();if(mediaStream)beginRecording(mediaStream,"videoaufnahme")};
+$("screenRecord").onclick=async()=>{try{const stream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true});$("mediaPreview").srcObject=stream;beginRecording(stream,"bildschirmaufnahme");stream.getVideoTracks()[0].addEventListener("ended",()=>{if(mediaRecorder&&mediaRecorder.state!=="inactive")mediaRecorder.stop()})}catch(err){$("mediaStatus").textContent="Bildschirmfreigabe nicht gestartet: "+err.message}};
+$("audioRecord").onclick=async()=>{try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});beginRecording(stream,"audioaufnahme");if(mediaRecorder)mediaRecorder.onstop=()=>{const blob=new Blob(mediaChunks,{type:mediaRecorder.mimeType||"audio/webm"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="html-studio-audio.webm";a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);stream.getTracks().forEach(t=>t.stop());$("mediaStatus").textContent="Audioaufnahme gespeichert."}}catch(err){$("mediaStatus").textContent="Mikrofon nicht verfügbar: "+err.message}};
+$("stopMediaRecord").onclick=()=>{if(mediaRecorder&&mediaRecorder.state!=="inactive")mediaRecorder.stop();else $("mediaStatus").textContent="Aktuell läuft keine Aufnahme."};
+$("speechStart").onclick=()=>{
+ const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Recognition){$("mediaStatus").textContent="Sprache-zu-Text wird in diesem Browser nicht unterstützt.";return;}
+ if(speechRecognizer){speechRecognizer.stop();speechRecognizer=null;$("speechStart").textContent="Sprache zu Text starten";return;}
+ speechRecognizer=new Recognition();speechRecognizer.lang="de-DE";speechRecognizer.continuous=true;speechRecognizer.interimResults=true;speechRecognizer.onresult=e=>{let text="";for(let i=0;i<e.results.length;i++)text+=e.results[i][0].transcript+(e.results[i].isFinal?"\n":"");$("speechResult").value=text};speechRecognizer.onerror=e=>$("mediaStatus").textContent="Spracherkennung: "+e.error;speechRecognizer.onend=()=>{$("speechStart").textContent="Sprache zu Text starten";speechRecognizer=null};speechRecognizer.start();$("speechStart").textContent="Erkennung stoppen";$("mediaStatus").textContent="Spracherkennung läuft.";
+};
+
 try{const saved=localStorage.getItem("html-studio-autosave");if(saved){const recovered=JSON.parse(saved);if(Array.isArray(recovered.pages)){state.project=recovered;$("projectName").value=recovered.name||"Wiederhergestelltes Projekt";notify("Lokale automatische Sicherung wiederhergestellt.")}}}catch{}$("projectName").value=state.project.name;snapshot();library();renderAll();
