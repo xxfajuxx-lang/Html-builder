@@ -38,3 +38,41 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   .canvas-scroll{padding:20px}
   .panel-heading{height:50px}
 }
+
+/* HTML Studio: Settings and media workspace */
+.modal-backdrop{position:fixed;inset:0;z-index:100;background:#18243888;display:grid;place-items:center;padding:24px;backdrop-filter:blur(4px)}
+.studio-modal{width:min(920px,96vw);max-height:90vh;overflow:auto;background:#fff;border:1px solid #dce3ed;border-radius:15px;box-shadow:0 24px 80px #10182844;color:#202735}
+.settings-modal{width:min(680px,95vw)}
+.modal-head{display:flex;align-items:flex-start;justify-content:space-between;padding:22px 24px;border-bottom:1px solid #edf0f4}
+.modal-head h2{margin:0;font-size:19px;letter-spacing:-.4px}.modal-head p{margin:6px 0 0;color:#7e8999;font-size:12px}
+.modal-close{font-size:23px;border:0;background:transparent;padding:2px 8px}
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 22px;padding:8px 24px 18px}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:17px 0;border-bottom:1px solid #edf0f4}
+.setting-row b{display:block;font-size:12px;color:#344054}.setting-row small{display:block;margin-top:5px;color:#8a94a3;font-size:10px}
+.setting-row select{min-width:125px;border:1px solid #dce3ed;border-radius:7px;padding:8px;background:#fff;color:#344054}
+.setting-row input[type=checkbox]{width:18px;height:18px;accent-color:#2869d8}
+.modal-foot{display:flex;align-items:center;justify-content:space-between;padding:14px 24px 20px;color:#8792a2;font-size:11px}
+.media-layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(270px,.8fr);gap:18px;padding:20px}
+.media-preview{position:relative;min-height:320px;background:#141b27;border-radius:10px;overflow:hidden;display:grid;place-items:center;color:#dce5f2;text-align:center}
+.media-preview video{width:100%;height:100%;min-height:320px;object-fit:contain}.media-preview #mediaPlaceholder{position:absolute;line-height:1.8}.media-preview small{color:#9eacc0}
+.media-tools{display:flex;flex-direction:column;gap:12px;max-height:62vh;overflow:auto;padding-right:3px}
+.media-tool-group{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:12px;border:1px solid #e8edf3;border-radius:9px}
+.media-tool-group>b{grid-column:1/-1;color:#586579;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+.media-tool-group button,.media-tool-group label{font-size:11px;padding:8px}
+.media-tool-group label{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#687487}
+.media-tool-group select{max-width:110px;padding:5px;border:1px solid #dce3ed;border-radius:5px}
+.media-tool-group textarea{grid-column:1/-1;min-height:68px;resize:vertical;border:1px solid #dce3ed;border-radius:6px;padding:8px;font:11px inherit}
+.media-note{margin:0;color:#8993a2;font-size:10px;line-height:1.5}
+.studio-dark{background:#171d29;color:#e5eaf2}
+.studio-dark .app-shell,.studio-dark .panel,.studio-dark .topbar,.studio-dark .bottom-panel,.studio-dark .canvas-toolbar,.studio-dark .canvas-status{background:#202938;color:#e5eaf2;border-color:#354154}
+.studio-dark .workspace,.studio-dark .canvas-area{background:#171d29;border-color:#354154}
+.studio-dark .panel-heading,.studio-dark .bottom-head,.studio-dark .layers-section{border-color:#354154}
+.studio-dark .element-card,.studio-dark button,.studio-dark input,.studio-dark select{background:#263346;color:#e5eaf2;border-color:#40506a}
+.studio-dark .element-card:hover,.studio-dark .layer-row:hover{background:#30415a}
+.studio-dark .field label,.studio-dark .panel-heading small,.studio-dark .help-text,.studio-dark .section-title{color:#aab7ca}
+.studio-dark .design-canvas{background-color:#fff;color:#202735}
+.studio-dark .modal-backdrop .studio-modal{background:#202938;color:#e5eaf2;border-color:#40506a}
+.studio-dark .setting-row{border-color:#354154}
+.studio-dark .setting-row b{color:#e5eaf2}
+.studio-dark .setting-row select,.studio-dark .media-tool-group select,.studio-dark .media-tool-group textarea{background:#263346;color:#e5eaf2;border-color:#40506a}
+@media(max-width:850px){.settings-grid{grid-template-columns:1fr}.media-layout{grid-template-columns:1fr}.media-preview{min-height:230px}.media-preview video{min-height:230px}.media-tools{max-height:none}}
