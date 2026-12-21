@@ -51,12 +51,21 @@ Unter **Actions → HTML Studio Desktop Builds → Run workflow** kann ein Build
 - HTML-Export mit eingefügten Bildern, Hintergrundbild und gespeicherten Button-Aktionen
 - Bilddateien direkt in Bildelemente einsetzen
 - Webviewer-Element mit URL-Eingabe, eingebetteter Entwurfsansicht und sandboxed iframe im HTML-Export
+- Lokale Studio-Einstellungen: hell/dunkel, Arbeitsflächengröße, Raster, einfacher Modus, automatisches Speichern und Raster-Einrasten
+- Medien-Studio mit Kamera-Vorschau, Kamerawechsel, Fotoaufnahme, Videoaufnahme, Bildschirmaufnahme und Mikrofonaufnahme
+- Sprache-zu-Text und QR-/Barcode-Erkennung, sofern Browser und Gerät die jeweiligen APIs unterstützen
 - Hintergrundbild für die gesamte Arbeitsfläche mit Anpassung der Bildgröße
 - eigener Commands-Bereich bei Buttons mit Code- und Link-Aktion
 - erste Slash-Commands
 - Tauri-Desktop-Konfiguration
 - Linux-Build-Workflow für DEB und AppImage
 - automatisierte Node-Projekttests und Frontend-Build-Prüfung
+
+**Hinweise zu Gerätefunktionen**
+- Kamera, Mikrofon und Bildschirmfreigabe benötigen eine ausdrückliche Geräteberechtigung.
+- QR-/Barcode-Erkennung nutzt die Browser-API `BarcodeDetector`; sie ist nicht in allen Browsern verfügbar.
+- Sprache-zu-Text nutzt die jeweilige Browser-Spracherkennung und kann je nach Browser eine Internetverbindung benötigen.
+- Aufnahmen werden lokal als WebM bzw. Fotos als PNG gespeichert.
 
 **Noch in Entwicklung**
 - vollständige, bidirektionale HTML-/CSS-/JavaScript-Codebearbeitung
@@ -65,7 +74,7 @@ Unter **Actions → HTML Studio Desktop Builds → Run workflow** kann ein Build
 - Mehrfachauswahl, Gruppierung, Ausrichtung und erweiterte Ebenen
 - zentraler Asset-Manager mit Bild- und Schriftimport
 - Responsive-Layouts und Animations-Zeitleiste
-- Medien-, Kamera-, Audio- und Scannerfunktionen
+- erweiterte Medienbearbeitung wie Video-/Audio-Schnitt, Filter, OCR und vollständige Scanner-Verläufe
 - Automatisierungen, Datenverwaltung, KI-Zentrale und Erweiterungssystem
 - native Dateidialoge und ausgereifte Desktop-Integration
 
