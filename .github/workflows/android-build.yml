@@ -50,7 +50,7 @@ jobs:
       - name: Android-Projekt initialisieren
         run: npx tauri android init --ci
       - name: Android-Debug-APK bauen
-        run: npx tauri android build --apk --debug
+        run: npx tauri android build --apk --debug --target aarch64
       - name: APK für Download bereitstellen
         run: |
           APK="$(find src-tauri/gen/android -type f -name '*.apk' | head -n 1)"
